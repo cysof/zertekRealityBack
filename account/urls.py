@@ -13,10 +13,10 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(), name='logout'),
     path('refresh/', TokenRefreshView.as_view(), name='token-refresh'),
     path('profile/', UserProfileView.as_view(), name='profile'),
-    path('agent-profile/', AgentSocialProfileUpdateView.as_view(), name='agent-profile-update'),  # ← new
+    path('agent-profile/', AgentSocialProfileUpdateView.as_view(), name='agent-profile-update'),
     path('apply/agent/', ApplyAgentView.as_view(), name='apply-agent'),
     path('apply/affiliate/', ApplyAffiliateView.as_view(), name='apply-affiliate'),
     path('agents/', AgentListView.as_view(), name='agent-list'),
-    path('agents/<int:user_id>/', AgentProfileView.as_view(), name='agent-profile'),
+    path('agents/<int:agent_id>/', AgentProfileView.as_view(), name='agent-profile'),
     path('affiliates/<int:user_id>/', AffiliateProfileView.as_view(), name='affiliate-profile'),
 ]
