@@ -311,12 +311,17 @@ class ApplyAffiliateView(APIView):
 class AgentProfileView(APIView):
     """
     Get agent profile (for public viewing) — approved agents only.
+
+    Looked up by AgentProfile.id (agent_id), the same `id` field that
+    AgentProfileSerializer exposes in the agents list — NOT by the
+    related User's id. Those are different PKs on different tables and
+    must not be conflated, or `/agents/<id>/` will 404 for perfectly
+    valid agents whenever the two ids diverge.
     """
     permission_classes = [AllowAny]
 
-    def get(self, request, user_id):
-        user = get_object_or_404(User, id=user_id, role='agent')
-        agent_profile = get_object_or_404(AgentProfile, user=user, is_approved=True)
+    def get(self, request, agent_id):
+        agent_profile = get_object_or_404(AgentProfile, id=agent_id, is_approved=True)
         serializer = AgentProfileSerializer(agent_profile)
         return Response(serializer.data)
 
