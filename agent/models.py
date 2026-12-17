@@ -36,6 +36,11 @@ class Property(models.Model):
         ('sold', 'Sold'),
     )
 
+    DEVELOPMENT_TYPE_CHOICES = (
+        ('buy_and_build', 'Buy and Build'),
+        ('land_banking', 'Land Banking'),
+    )
+
     title = models.CharField(max_length=200)
     location = models.CharField(max_length=100)
     address = models.TextField()
@@ -48,6 +53,10 @@ class Property(models.Model):
     is_new = models.BooleanField(default=False)
     is_featured = models.BooleanField(default=False)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='available')
+    development_type = models.CharField(
+        max_length=20, choices=DEVELOPMENT_TYPE_CHOICES,
+        blank=True, default=''
+    )
     image = CloudinaryField('image', folder='zertek/properties/', null=True, blank=True)
     video = CloudinaryField(
         'video',

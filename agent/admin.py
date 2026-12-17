@@ -53,13 +53,14 @@ class PropertyAdminForm(forms.ModelForm):
 @admin.register(Property)
 class PropertyAdmin(admin.ModelAdmin):
     form = PropertyAdminForm
-    list_display = ['title', 'location', 'status', 'is_featured', 'is_new']
+    list_display = ['title', 'location', 'status', 'development_type', 'is_featured', 'is_new']
+    list_filter = ['status', 'development_type']
     search_fields = ['title', 'location', 'address']  # add this
     readonly_fields = ['video_preview']
 
     fieldsets = (
         ('Basic Info', {
-            'fields': ('title', 'location', 'address', 'description', 'status', 'title_document')
+            'fields': ('title', 'location', 'address', 'description', 'status', 'development_type', 'title_document')
         }),
         ('Details', {
             'fields': ('price', 'sqft', 'amenities', 'is_new', 'is_featured')
