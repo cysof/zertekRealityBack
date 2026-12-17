@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     # LocalApp
     'agent.apps.AgentConfig',
     'account.apps.AccountConfig',
+    'voiceassistant',
    
 ]
 
