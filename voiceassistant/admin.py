@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Client, CallLog, Booking
+from .models import Client, CallLog, Booking, DeskRequest
 
 
 @admin.register(Client)
@@ -20,3 +20,9 @@ class BookingAdmin(admin.ModelAdmin):
     list_display = ['client', 'booking_type', 'scheduled_at', 'meeting_point', 'status']
     list_filter = ['booking_type', 'status', 'meeting_point']
     search_fields = ['client__name', 'client__phone']
+
+@admin.register(DeskRequest)
+class DeskRequestAdmin(admin.ModelAdmin):
+    list_display = ['client', 'request_type', 'status', 'preferred_time', 'created_at']
+    list_filter = ['request_type', 'status']
+    search_fields = ['client__name', 'client__phone', 'details']
