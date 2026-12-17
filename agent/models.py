@@ -26,6 +26,21 @@ def validate_video_size(value):
         raise ValidationError('Video file size must not exceed 10MB.')
 
 
+
+
+class HousePrototype(models.Model):
+    """Approved house design that buyers must build to"""
+    name = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    image = CloudinaryField('image', folder='zertek/prototypes/', null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+    
 class Property(models.Model):
     """
     Property model for real estate listings (For Sale only)
@@ -56,6 +71,10 @@ class Property(models.Model):
     development_type = models.CharField(
         max_length=20, choices=DEVELOPMENT_TYPE_CHOICES,
         blank=True, default=''
+    )
+    prototype = models.ForeignKey(
+        HousePrototype, on_delete=models.PROTECT,
+        null=True, blank=True, related_name='properties'
     )
     image = CloudinaryField('image', folder='zertek/properties/', null=True, blank=True)
     video = CloudinaryField(

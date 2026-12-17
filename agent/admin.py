@@ -2,9 +2,11 @@
 from django.contrib import admin
 from django import forms
 from django.db import models
+
 from .models import (
     Property, Inquiry, LandBankingPlan,
-    LandBankingAgreement, Payment, PaymentReminder
+    LandBankingAgreement, Payment, PaymentReminder,
+    HousePrototype
 )
 from django.utils.html import format_html
 
@@ -49,7 +51,12 @@ class PropertyAdminForm(forms.ModelForm):
         return video
     
 
+@admin.register(HousePrototype)
+class HousePrototypeAdmin(admin.ModelAdmin):
+    list_display = ['name', 'created_at']
+    search_fields = ['name']
 
+    
 @admin.register(Property)
 class PropertyAdmin(admin.ModelAdmin):
     form = PropertyAdminForm
@@ -60,7 +67,7 @@ class PropertyAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ('Basic Info', {
-            'fields': ('title', 'location', 'address', 'description', 'status', 'development_type', 'title_document')
+            'fields': ('title', 'location', 'address', 'description', 'status', 'development_type', 'prototype', 'title_document')
         }),
         ('Details', {
             'fields': ('price', 'sqft', 'amenities', 'is_new', 'is_featured')
