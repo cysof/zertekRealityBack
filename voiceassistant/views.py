@@ -1,5 +1,4 @@
 from rest_framework.generics import ListAPIView
-from rest_framework.permissions import AllowAny
 
 from agent.models import Property
 from .serializers import LandSerializer
@@ -11,6 +10,9 @@ from rest_framework.views import APIView
 from .models import Client
 from .serializers import ClientSerializer
 from .utils import normalize_phone
+
+from rest_framework.generics import CreateAPIView
+from .serializers import BookingSerializer, ClientSerializer, LandSerializer
 
 
 class AvailableLandList(ListAPIView):
@@ -49,3 +51,8 @@ class SaveClient(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=200 if client else 201)
+
+class CreateBooking(CreateAPIView):
+    serializer_class = BookingSerializer
+    authentication_classes = []
+    permission_classes = [HasVoiceKey]
