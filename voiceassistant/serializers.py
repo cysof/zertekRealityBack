@@ -107,3 +107,24 @@ class CallLogSerializer(serializers.ModelSerializer):
             if desk:
                 DeskRequest.objects.create(client=call.client, **desk)
         return call
+
+class CallSummarySerializer(serializers.ModelSerializer):
+    land_title = serializers.CharField(source='land.title', default=None, read_only=True)
+
+    class Meta:
+        model = CallLog
+        fields = [
+            'direction', 'outcome', 'summary', 'pending',
+            'unanswered_questions', 'callback_at', 'created_at', 'land_title',
+        ]
+
+
+class BookingSummarySerializer(serializers.ModelSerializer):
+    land_title = serializers.CharField(source='land.title', default=None, read_only=True)
+
+    class Meta:
+        model = Booking
+        fields = [
+            'booking_type', 'scheduled_at', 'meeting_point',
+            'pickup_location', 'land_title',
+        ]

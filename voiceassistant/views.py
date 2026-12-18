@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework.generics import ListAPIView
 
 from agent.models import Property
@@ -12,7 +13,14 @@ from .serializers import ClientSerializer
 from .utils import normalize_phone
 
 from rest_framework.generics import CreateAPIView
-from .serializers import BookingSerializer, ClientSerializer, LandSerializer, CallLogSerializer
+from .serializers import (BookingSerializer, 
+                          ClientSerializer, 
+                          LandSerializer, 
+                          CallLogSerializer,
+                          BookingSummarySerializer,
+                          CallSummarySerializer
+                          )
+
 
 
 class AvailableLandList(ListAPIView):
@@ -62,3 +70,26 @@ class CreateCallLog(CreateAPIView):
     serializer_class = CallLogSerializer
     authentication_classes = []
     permission_classes = [HasVoiceKey]
+
+class LookupClient(APIView):
+    """Find a client by phone and return their recent history"""
+    authentication_classes = []
+    permission_classes = [HasVoiceKey]
+
+    def get(self, request):
+        phone = normalize_phone(request.query_params.get('phone'))
+        client = Client.objects.filter(phone=phone).first() if phone else None
+        if not client:
+            return Response({'found': False})
+
+        calls = client.calls.select_related('land')[:3]
+        bookings = client.bookings.filter(
+            status='booked', scheduled_at__gte=timezone.now()
+        ).select_related('land').order_by('scheduled_at')
+
+        return Response({
+            'found': True,
+            'client': ClientSerializer(client).data,
+            'recent_calls': CallSummarySerializer(calls, many=True).data,
+            'upcoming_bookings': BookingSummarySerializer(bookings, many=True).data,
+        })
