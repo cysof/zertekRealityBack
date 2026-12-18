@@ -12,7 +12,7 @@ from .serializers import ClientSerializer
 from .utils import normalize_phone
 
 from rest_framework.generics import CreateAPIView
-from .serializers import BookingSerializer, ClientSerializer, LandSerializer
+from .serializers import BookingSerializer, ClientSerializer, LandSerializer, CallLogSerializer
 
 
 class AvailableLandList(ListAPIView):
@@ -54,5 +54,11 @@ class SaveClient(APIView):
 
 class CreateBooking(CreateAPIView):
     serializer_class = BookingSerializer
+    authentication_classes = []
+    permission_classes = [HasVoiceKey]
+
+
+class CreateCallLog(CreateAPIView):
+    serializer_class = CallLogSerializer
     authentication_classes = []
     permission_classes = [HasVoiceKey]

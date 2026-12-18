@@ -1,8 +1,13 @@
 from rest_framework import serializers
 from agent.models import Property
-from .models import Client, Booking
+from .models import Booking, CallLog, Client, DeskRequest
 from .rules import LAGOS, booking_time_error
 from .utils import normalize_phone
+from django.db import transaction
+
+
+
+
 
 class LandSerializer(serializers.ModelSerializer):
     size_sqm = serializers.ReadOnlyField(source='sqft')
@@ -59,3 +64,46 @@ class BookingSerializer(serializers.ModelSerializer):
             if not data.get('pickup_location'):
                 raise serializers.ValidationError({'pickup_location': 'Where should we pick you up?'})
         return data
+
+
+class DeskRequestInputSerializer(serializers.ModelSerializer):
+    preferred_time = serializers.DateTimeField(
+        default_timezone=LAGOS, required=False, allow_null=True
+    )
+
+    class Meta:
+        model = DeskRequest
+        fields = ['request_type', 'details', 'preferred_time']
+
+
+class CallLogSerializer(serializers.ModelSerializer):
+    phone = serializers.CharField(write_only=True)
+    land = serializers.PrimaryKeyRelatedField(
+        queryset=Property.objects.all(), required=False, allow_null=True
+    )
+    callback_at = serializers.DateTimeField(
+        default_timezone=LAGOS, required=False, allow_null=True
+    )
+    desk_request = DeskRequestInputSerializer(write_only=True, required=False)
+
+    class Meta:
+        model = CallLog
+        fields = [
+            'id', 'phone', 'land', 'direction', 'outcome', 'summary',
+            'pending', 'unanswered_questions', 'callback_at', 'desk_request',
+        ]
+
+    def validate(self, data):
+        phone = normalize_phone(data.pop('phone'))
+        data['client'] = Client.objects.filter(phone=phone).first()
+        if not data['client']:
+            raise serializers.ValidationError({'phone': 'Save the client first.'})
+        return data
+
+    def create(self, validated_data):
+        desk = validated_data.pop('desk_request', None)
+        with transaction.atomic():
+            call = CallLog.objects.create(**validated_data)
+            if desk:
+                DeskRequest.objects.create(client=call.client, **desk)
+        return call
