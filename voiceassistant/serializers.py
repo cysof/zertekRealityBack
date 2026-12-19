@@ -4,6 +4,7 @@ from .models import Booking, CallLog, Client, DeskRequest
 from .rules import LAGOS, booking_time_error
 from .utils import normalize_phone
 from django.db import transaction
+from django.utils import timezone
 
 
 
@@ -128,3 +129,26 @@ class BookingSummarySerializer(serializers.ModelSerializer):
             'booking_type', 'scheduled_at', 'meeting_point',
             'pickup_location', 'land_title',
         ]
+
+
+class DeskRequestSerializer(serializers.ModelSerializer):
+    phone = serializers.CharField(write_only=True)
+    preferred_time = serializers.DateTimeField(
+        default_timezone=LAGOS, required=False, allow_null=True
+    )
+
+    class Meta:
+        model = DeskRequest
+        fields = ['id', 'phone', 'request_type', 'details', 'preferred_time', 'status']
+        read_only_fields = ['status']
+
+    def validate(self, data):
+        phone = normalize_phone(data.pop('phone'))
+        data['client'] = Client.objects.filter(phone=phone).first()
+        if not data['client']:
+            raise serializers.ValidationError({'phone': 'Save the client first.'})
+
+        when = data.get('preferred_time')
+        if when and when <= timezone.now():
+            raise serializers.ValidationError({'preferred_time': 'That time has already passed.'})
+        return data

@@ -18,7 +18,8 @@ from .serializers import (BookingSerializer,
                           LandSerializer, 
                           CallLogSerializer,
                           BookingSummarySerializer,
-                          CallSummarySerializer
+                          CallSummarySerializer,
+                          DeskRequestSerializer
                           )
 
 
@@ -93,3 +94,8 @@ class LookupClient(APIView):
             'recent_calls': CallSummarySerializer(calls, many=True).data,
             'upcoming_bookings': BookingSummarySerializer(bookings, many=True).data,
         })
+
+class CreateDeskRequest(CreateAPIView):
+    serializer_class = DeskRequestSerializer
+    authentication_classes = []
+    permission_classes = [HasVoiceKey]
