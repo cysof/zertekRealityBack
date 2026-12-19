@@ -37,16 +37,26 @@ class BookingSerializer(serializers.ModelSerializer):
         required=False, allow_null=True,
     )
     scheduled_at = serializers.DateTimeField(default_timezone=LAGOS)
+    day_name = serializers.CharField(write_only=True, required=False)
+    scheduled_text = serializers.SerializerMethodField()
 
     class Meta:
         model = Booking
         fields = [
-            'id', 'phone', 'land', 'booking_type', 'scheduled_at',
+            'id', 'phone', 'land', 'booking_type', 'scheduled_at', 'day_name', 'scheduled_text',
             'meeting_point', 'pickup_location', 'status',
         ]
         read_only_fields = ['status']
 
     def validate(self, data):
+        day_name = data.pop('day_name', '').strip()
+        if day_name:
+            when = data['scheduled_at'].astimezone(LAGOS)
+            if when.strftime('%A').lower() != day_name.lower():
+                raise serializers.ValidationError({
+                    'scheduled_at': f"{when:%d %B %Y} is a {when:%A}, not a {day_name.title()}. "
+                                    f"Check the calendar and use the date that matches the weekday."
+                })
         phone = normalize_phone(data.pop('phone'))
         data['client'] = Client.objects.filter(phone=phone).first()
         if not data['client']:
@@ -65,6 +75,9 @@ class BookingSerializer(serializers.ModelSerializer):
             if not data.get('pickup_location'):
                 raise serializers.ValidationError({'pickup_location': 'Where should we pick you up?'})
         return data
+
+    def get_scheduled_text(self, obj):
+        return obj.scheduled_at.astimezone(LAGOS).strftime('%A, %d %B %Y at %I:%M %p')
 
 
 class DeskRequestInputSerializer(serializers.ModelSerializer):
